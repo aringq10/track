@@ -30,6 +30,18 @@ app.set("view engine", "pug");
 app.use(express.static(staticPath));
 
 app.get('/', (req, res) => {
+  const filter = validateParams(req);
+
+  if (filter === null) {
+    res.status(400).render("error", { code: 400, message: "Bad Request"});
+  } else {
+    res.render('index', data.getView(filter));
+  }
+});
+
+app.listen(PORT, "0.0.0.0", () => console.log(`listening on http://localhost:${PORT}`));
+
+function validateParams(req: any): { from: Date, to: Date, timezone: string } | null {
   const s = req.query.startDate;
   const e = req.query.endDate;
   const startDate = typeof s === "string"
@@ -45,19 +57,15 @@ app.get('/', (req, res) => {
 
   if (!badRequest && !bothUndefined) badRequest = startDate!.getTime() > endDate!.getTime();
 
-  if (badRequest) {
-    res.status(400).render("error", { code: 400, message: "Bad Request"});
-  } else {
-    const timezone = "+00:00";
-    const now = new Date();
-    const filter = bothUndefined
+  const timezone = "+00:00";
+  const now = new Date();
+
+  return badRequest ? null : bothUndefined
       ? { from: new Date(now.getTime() - DAYS_6), to: now, timezone }
       : { from: startDate!, to: endDate!, timezone };
-    res.render('index', data.getView(filter));
-  }
-});
+}
 
-app.listen(PORT, "0.0.0.0", () => console.log(`listening on http://localhost:${PORT}`));
+/* cron */
 
 const job = cron.schedule(
   '*/10 * * * *',
