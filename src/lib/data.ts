@@ -150,7 +150,7 @@ export class Data {
       }
     }
 
-    return Array.from(byProject.values());
+    return Array.from(byProject.values()).filter(p => p.activeDays > 0);
   }
 
   getTimeEntries(filter: { from: Date, to: Date, timezone: string }): TimeEntryExt[] {
