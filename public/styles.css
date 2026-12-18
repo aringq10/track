@@ -28,17 +28,6 @@ body {
   gap: 1rem;
 }
 
-footer {
-  margin-top: auto;
-}
-
-footer a {
-  margin-top: 1rem;
-  text-align: center;
-  display: block;
-  width: 100%;
-}
-
 hr {
   width: 100%;
   margin: 0;
@@ -63,8 +52,25 @@ a:focus-visible {
 }
 
 .entries-date, .entries-total, .entries-item-time,
-.entries-item-duration, input[type="date"], .summary-value {
+.entries-item-duration, input[type="date"] {
   font-family: "Roboto Mono";
+}
+
+/* NAV */
+
+#nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#nav > :last-child {
+  margin-left: auto;
+}
+
+@media (min-width: 800px) {
+  #nav {
+    padding-left: calc(176px + 1.5rem);
+  }
 }
 
 /* FILTER */
@@ -320,6 +326,8 @@ a:focus-visible {
 
 .project-table {
   border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
 }
 
 .project-table th,

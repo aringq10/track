@@ -35,11 +35,15 @@ app.get('/', (req, res) => {
   if (filter === null) {
     res.status(400).render("error", { code: 400, message: "Bad Request"});
   } else {
-    res.render('index', data.getView(filter));
+    res.render("index", data.getEntriesView(filter));
   }
 });
 
-app.listen(PORT, "0.0.0.0", () => console.log(`listening on http://localhost:${PORT}`));
+app.get('/projects', (_, res) => {
+  res.render("projects", data.getProjectsView());
+})
+
+app.listen(PORT, "0.0.0.0", () => console.log(`listening on port ${PORT}`));
 
 function validateParams(req: any): { from: Date, to: Date, timezone: string } | null {
   const s = req.query.startDate;

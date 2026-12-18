@@ -1,0 +1,26 @@
+extends layouts/default
+
+block content
+  div(id="summary")
+    if projects.length !== 0
+      each p in projects
+        div(class="project")
+          div(class="project-header")
+            div(class="project-name") #{p.name}
+          div(class="project-summary")
+            table(class="project-table")
+              thead
+                tr
+                  th from
+                  th to
+                  th tot dur
+                  th act / tot
+              tbody
+                tr
+                  td #{p.oldestEntryDate}
+                  td #{p.latestEntryDate}
+                  td #{p.totalDuration}
+                  td #{p.activeDays}/#{p.totalDays} #{p.pctgActTot}%
+
+    else
+      div(id="summary-empty") No projects

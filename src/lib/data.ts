@@ -1,8 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import { Project, TimeEntry } from './model.js';
 import { Toggl } from './toggl.js';
-import { dayRange, formatDate } from './date.js';
-import { groupTimeEntries, PageView, summaryToView, toView } from './view.js';
+import { dayRange, formatDate, formatDuration } from './date.js';
+import { groupTimeEntries, EntriesPageView, summaryToView, toView, ProjectsPageView, pctgString } from './view.js';
 import { readFileSync } from 'fs';
 
 export type TimeEntryExt = Omit<TimeEntry, "id" | "project_id"> & {
@@ -50,6 +50,24 @@ const getProjectSummariesQuery = `
       ON p.id=t.project_id AND d=date(t.start, ?1)
   GROUP BY 1, 2
   ORDER BY 2, 1`;
+
+const getProjectsViewQuery = `
+  WITH p AS (
+    SELECT
+        p.name,
+        MIN(t.start) AS oldestEntryDate,
+        MAX(t.start) AS latestEntryDate,
+        COALESCE(SUM(unixepoch(t.stop) - unixepoch(t.start)), 0) AS totalDuration,
+        COUNT(DISTINCT date(t.start)) AS activeDays
+    FROM project AS p
+    LEFT JOIN time_entry AS t
+        ON p.id=t.project_id
+    GROUP BY 1
+  )
+  SELECT
+      *,
+      (unixepoch(date(latestEntryDate)) - unixepoch(date(oldestEntryDate))) / 86400 + 1 AS totalDays
+  FROM p;`;
 
 export class Data {
   database: DatabaseSync;
@@ -172,7 +190,33 @@ export class Data {
     })
   }
 
-  getView(filter: { from: Date, to: Date, timezone: string }): PageView {
+  getProjectsView(): ProjectsPageView {
+    return {
+      projects:
+        (this.database.prepare(getProjectsViewQuery).all() as {
+            name: string,
+            oldestEntryDate: string,
+            latestEntryDate: string,
+            totalDuration: number,
+            totalDays: number,
+            activeDays: number,
+          }[]
+        )
+        .map(v => {
+          return {
+            name: v.name,
+            oldestEntryDate: v.oldestEntryDate.slice(0, 10),
+            latestEntryDate: v.latestEntryDate.slice(0, 10),
+            totalDuration: formatDuration(v.totalDuration),
+            totalDays: String(v.totalDays),
+            activeDays: String(v.activeDays),
+            pctgActTot: pctgString(v.activeDays, v.totalDays)
+          }
+        })
+    };
+  }
+
+  getEntriesView(filter: { from: Date, to: Date, timezone: string }): EntriesPageView {
     this.database.exec("BEGIN");
     const entriesPerDay = groupTimeEntries(this.getTimeEntries(filter)).
       map(({ date, totalDuration, entries }) => ({ date, totalDuration, entries: entries.map(toView) }));

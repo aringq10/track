@@ -1,7 +1,21 @@
 import { ProjectSummary, TimeEntryExt } from "./data.js";
 import { formatDate, formatDuration, formatTime } from "./date.js";
 
-export interface PageView {
+export interface ProjectsPageView {
+  projects: ProjectView[]
+}
+
+export interface ProjectView {
+  name: string,
+  oldestEntryDate: string,
+  latestEntryDate: string,
+  totalDuration: string,
+  totalDays: string,
+  activeDays: string,
+  pctgActTot: string // activeDays / totalDays
+}
+
+export interface EntriesPageView {
   startDate: string,
   endDate: string,
   projects: ProjectSummaryView[],
@@ -41,10 +55,14 @@ export function toView(t: TimeEntryExt): TimeEntryView {
   };
 }
 
+export function pctgString(dividend: number, divisor: number): string {
+  return divisor === 0 ? "-.-%" : (100 * (dividend / divisor)).toFixed(1);
+}
+
 export function summaryToView(p: ProjectSummary, totalDays: number): ProjectSummaryView {
   const tz = totalDays === 0;
   const az = p.activeDays === 0;
-  const pctgActTot = tz ? "-.-%" : (100 * (p.activeDays / totalDays)).toFixed(1);
+  const pctgActTot = pctgString(p.activeDays, totalDays);
   return {
     projectName: p.projectName,
     totalDuration: formatDuration(p.totalDuration),
