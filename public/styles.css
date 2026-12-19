@@ -10,8 +10,8 @@
 
 html {
   background: var(--bg);
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   font-family: "arial";
   color: var(--text);
   padding: 0;
@@ -37,12 +37,12 @@ hr {
 
 a {
   color: var(--accent);
-  text-decoration: none;
+  text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
 a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 a:focus-visible {
@@ -105,6 +105,10 @@ a:focus-visible {
   outline: none;
   -webkit-appearance: none;
   appearance: none;
+}
+
+#filter input:focus-visible {
+  border: 1px solid var(--accent);
 }
 
 #filter input[type="submit"] {
