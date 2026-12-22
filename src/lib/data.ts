@@ -63,6 +63,7 @@ const getProjectsViewQuery = `
     LEFT JOIN time_entry AS t
         ON p.id=t.project_id
     GROUP BY 1
+    ORDER BY 3 DESC, 1
   )
   SELECT
       *,

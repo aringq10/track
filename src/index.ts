@@ -43,7 +43,7 @@ app.get('/projects', (_, res) => {
   res.render("projects", data.getProjectsView());
 })
 
-app.listen(PORT, "0.0.0.0", () => console.log(`listening on port ${PORT}`));
+app.listen(PORT, "0.0.0.0", () => console.log(`listening on http://0.0.0.0:${PORT}`));
 
 function validateParams(req: any): { from: Date, to: Date, timezone: string } | null {
   const s = req.query.startDate;
